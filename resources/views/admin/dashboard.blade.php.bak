@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>VESTORA Mining Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <!-- AOS -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <!-- Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .glow {
+            box-shadow: 0 0 25px rgba(255, 165, 0, 0.45);
+        }
+
+        .mining-box {
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                box-shadow: 0 0 10px #eab308;
+            }
+
+            to {
+                box-shadow: 0 0 30px #eab308;
+            }
+        }
+
+        .hash {
+            animation: count 1.5s infinite linear;
+        }
+
+        /* Mining animation */
+        .mining-core {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #facc15, #ca8a04);
+            box-shadow: 0 0 40px rgba(250, 204, 21, 0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .mining-node {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #22c55e;
+        }
+
+        .orbit {
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .energy-line {
+            height: 4px;
+            width: 0;
+            background: linear-gradient(90deg, transparent, #facc15, transparent);
+            animation: energy 1.2s infinite;
+        }
+
+        @keyframes energy {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        /* Glow theme */
+        .glow {
+            box-shadow: 0 0 25px rgba(255, 165, 0, 0.45);
+        }
+
+        .card-glow:hover {
+            box-shadow: 0 0 35px rgba(255, 180, 0, 0.7);
+            transform: translateY(-6px);
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            background: hsla(43, 100%, 50%, 0.70);
+            border-radius: 50%;
+            animation: float 12s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-120vh) translateX(40px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="text-white overflow-x-hidden">
+
+    <!-- PARTICLES BACKGROUND -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <script>
+            for (let i = 0; i < 30; i++) {
+                document.write(`<span class="particle" style="
+            width:${Math.random()*6+4}px;
+            height:${Math.random()*6+4}px;
+            left:${Math.random()*100}%;
+            bottom:-10%;
+            animation-duration:${Math.random()*10+8}s;
+        "></span>`);
+            }
+        </script>
+    </div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 w-full bg-black/90 backdrop-blur-lg z-50 border-b border-yellow-400/10">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+           <div class="flex items-center gap-3">
+                <img src="{{ asset('image/logo.png') }}" alt="Vestora Logo" class="h-10 w-10 rounded-lg">
+                <div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-500 bg-clip-text text-transparent">VESTORA</span>
+                    <p class="text-xs text-gray-500">Admin Panel</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-sm text-gray-400 text-right">
+                    Welcome back, <br><span class="text-yellow-400 font-semibold">{{ Auth::user()->username }}</span>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center font-bold">
+                    {{ substr(Auth::user()->username, 0, 1) }}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    @include('nav.alart')
+    <!-- ================= INVESTMENT PACKAGES ================= -->
+      @php
+        $grow = App\Models\User::sum('balance');
+        $order = App\Models\User::sum('task_bal');
+    @endphp
+    <!--buttom menue-->
+    <div class="box-user">
+        <h2>Total Balance</h2>
+        <div class="balance">
+            <div class="mount">
+                <p>&#8358;{{ number_format($grow) }}</p>
+                <span>Grow Bal</span>
+            </div>
+            <div class="mount">
+                <p>&#8358;{{ number_format($order) }}</p>
+                <span>Order Bal</span>
+            </div>
+            {{-- count the total user  --}}
+            <div class="mount" style="display: flex; justify-content: center; align-items: center;">
+                <p>{{ App\Models\User::count() }}</p>
+                <span>Order Bal</span>
+            </div>
+            <div class="mount">
+                <p>{{ App\Models\User::count() }}</p>
+                <span>Order Bal</span>
+            </div>
+
+        </div>
+    </div>
+    <!--table-->
+
+
+
+
+
+    <div class="vcc"></div>
+    <h1>Pendind withdrawal</h1>
+    @if (Session::has('message'))
+        <p class="mserroi">{{ Session::get('message') }} </p>
+    @endif
+    @if (Session::has('error'))
+        <p class="mserro">{{ Session::get('error') }} </p>
+    @endif
+    <br>
+   
+    <div class="header_fixed">
+
+
+        <table>
+            <thead>
+                <tr>
+                    <th>S/N</th>
+                    <th>Bal</th>
+                    <th>BankName</th>
+                    <th>AccountNumer</th>
+                    <th>AccountName</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                    <th>Time</th>
+                    <th>email</th>
+                </tr>
+                @php
+                    $pends = App\Models\Withdrawal::where('status', '=', 'pending')->get();
+                    $sn = 1;
+                @endphp
+            </thead>
+            <tbody>
+                @forelse ($pends as $pend)
+                    <tr>
+                        <td>{{ $sn }}</td>
+                        <td>{{ $pend->balance }}</td>
+                        @php
+                            $sn++;
+                            $info = App\Models\Withdrawal_account::where('user', '=', $pend->user)->first();
+                        @endphp
+                        <td>{{$info->bank_name}}</td>
+                        <td>{{ $info->bank_account }}</td>
+                        <td>{{ $info->account_name }}</td>
+                        <td>&#8358; {{ number_format(floatval($pend->amount)), 2 }} </td>
+                        <td>
+                            <div style="display:flex;">
+                                <a style="margin-right: 30px; background: #1f77ce; padding: 5px 20px; border-radius: 10px; text-decoration: none;color: #fff; "
+                                    href="/admin/approve_withdrawal?id={{ $pend->id }}"
+                                    class="btn btn-success">&#10003;</a>
+                                <a style=" background: #af0505; padding: 5px 20px; border-radius: 10px; text-decoration: none;color: #fff; "
+                                    href="/admin/reject_withdrawal?id={{ $pend->id }}"
+                                    class="btn btn-danger">&#10005;</a>
+                            </div>
+                        </td>
+                        <td>{{ \Carbon\Carbon::parse($pend->created_at)->diffForHumans() }}</td>
+                        <td>{{$info->email}}</td>
+
+
+                    </tr>
+                @empty
+
+                    <tr>
+                        <td>No Pending Withdrawal</td>
+
+                    </tr>
+                @endforelse
+
+            </tbody>
+        </table>
+    </div>
+
+
+
+    <!-- SCRIPTS -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 900,
+            once: true
+        });
+
+        
+    </script>
+
+    @include('nav.bar')
+
+</body>
+
+</html>
